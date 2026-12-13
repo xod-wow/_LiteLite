@@ -21,8 +21,11 @@ local function SaveCVars()
 end
 
 local function RestoreCVars()
-    for k, v in pairs(SavedCVars) do
-        SetCVar(k, v)
+    if SavedCVars then
+        for k, v in pairs(SavedCVars) do
+            SetCVar(k, v)
+        end
+        SavedCVars = nil
     end
 end
 
@@ -89,6 +92,8 @@ local function OnEvent(self, event, ...)
         end
     elseif event == "PLAYER_REGEN_DISABLED" then
         ClearOverrideBindings(self)
+    elseif event == "PLAYER_LOGOUT" then
+        RestoreCVars()
     end
 end
 
@@ -97,6 +102,7 @@ local function Initialize()
     eventFrame:RegisterEvent("UNIT_SPELLCAST_CHANNEL_START")
     eventFrame:RegisterEvent("UNIT_SPELLCAST_CHANNEL_STOP")
     eventFrame:RegisterEvent("PLAYER_REGEN_DISABLED")
+    eventFrame:RegisterEvent("PLAYER_LOGOUT")
     eventFrame:SetScript("OnEvent", OnEvent)
 end
 
