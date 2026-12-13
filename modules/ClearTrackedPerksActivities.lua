@@ -12,4 +12,4 @@ local function Initialize()
     end
 end
 
-addon.RegisterModule({ Initialize = Initialize })
+-- addon.RegisterModule({ Initialize = Initialize })
