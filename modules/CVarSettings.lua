@@ -7,6 +7,10 @@ local function ApplySettings()
 
     if WOW_PROJECT_ID == 1 then
         SetCVar("AutoPushSpellToActionBar", 0)
+
+        -- Setting this to zero causes ToT frame to show all debuffs not
+        -- just the ones you can dispel
+        SetCVar("showDispelDebuffs", 0)
     end
 
     SetCVar("raidFramesDisplayClassColor", true)
