@@ -133,7 +133,7 @@ local function SetAction(i, action)
         PickupMacro(action[3])
         PlaceAction(i)
     elseif action[1] == "item" then
-        PickupItem(action[2])
+        C_Item.PickupItem(action[2])
         PlaceAction(i)
     elseif action[1] == "flyout" then
         PickupFlyoutByActionID(action[2])
