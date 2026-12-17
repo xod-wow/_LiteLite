@@ -17,25 +17,20 @@ local function IsMyMacro(index)
 end
 
 function HearthstoneToyButton:FindMacroIndex()
-    local index = GetRunningMacro()
-    if index and IsMyMacro(index) then
-        return index
-    else
-        for i = 1, MAX_TOTAL_MACROS do
-            if IsMyMacro(i) then
-                return i
-            end
+    for i = 1, MAX_TOTAL_MACROS do
+        if IsMyMacro(i) then
+            return i
         end
     end
 end
 
-function HearthstoneToyButton:UpdateMacro(index, item)
-    local toyName = item:GetItemName()
-    local icon = item:GetItemIcon()
-    if icon then
+function HearthstoneToyButton:UpdateMacro(itemID)
+    local index = self:FindMacroIndex()
+    local icon = select(5, C_Item.GetItemInfoInstant(itemID))
+    if index and icon then
         local _, _, body = GetMacroInfo(index)
         if body and body:find("/click _LLHS", nil, true) then
-            body = body:gsub("#showtooltip[^\n]*", "#showtooltip " .. toyName)
+            body = body:gsub("#showtooltip[^\n]*", "#showtooltip item:" .. itemID)
             EditMacro(index, nil, icon, body)
         end
     end
@@ -49,7 +44,8 @@ function HearthstoneToyButton:Shuffle()
 end
 
 function HearthstoneToyButton:Advance()
-    if InCombatLockdown() or self.toys == nil or #self.toys == 0 then
+    -- If we're in combat, just leave it on the same one.
+    if InCombatLockdown() or #self.toys == 0 then
         return
     end
 
@@ -65,45 +61,48 @@ function HearthstoneToyButton:Advance()
         return
     end
 
-    local item = Item:CreateFromItemID(self.toys[self.n])
-    item:ContinueOnItemLoad(
+    local itemID = self.toys[self.n]
+    self:SetAttribute('toy', itemID)
+    -- Editing a macro while it's running is bad juju. There is a theoretical
+    -- race condition here if combat begins before the next frame.
+    C_Timer.After(0, function () self:UpdateMacro(itemID) end)
+
+    -- Not bothering to wait for it to load. Assume the actionbutton is
+    -- keeping it cached, or just don't print anything.
+    self:SetScript('PreClick',
         function ()
-            self:SetAttribute('toy', self.toys[self.n])
-            self:SetScript('PreClick', function () addon.printf(item:GetItemName()) end)
-            local macroIndex = self:FindMacroIndex()
-            if macroIndex then
-                -- Editing a macro while it's running is bad juju
-                if GetRunningMacro() == macroIndex then
-                    C_Timer.After(0, function () self:UpdateMacro(macroIndex, item) end)
-                else
-                    self:UpdateMacro(macroIndex, item)
-                end
-            end
+            local name = C_Item.GetItemInfo(itemID)
+            if name then addon.printf(name) end
         end)
 end
+
+-- It would be possible to compare the text from the Hearthstone item (6948)
+-- tooltip "Returns you to <location>" and see if it's also on the toy. But
+-- then you have to wait for the tooltip info for both to load and THAT is a
+-- huge pain.
 
 -- https://www.wowhead.com/items?filter=216:107;1:0;0:Hearthstone+Location#0-1+20
 
 local HearthstoneItemOverride = {
-    [54452] = true,         -- Ethereal Portal
-    [64488] = true,         -- The Innkeeper's Daughter
-    [93672] = true,         -- Dark Portal
-    [142542] = true,        -- Tome of Town Portal
-    [183716] = true,        -- Venthyr Sinstone
-    [190237] = true,        -- Broker Translocation Matrix
-    [206195] = true,        -- Path of the Naaru
-    [210455] = true,        -- Draenic Hologem
-    [212337] = true,        -- Stone of the Hearth
-    [235016] = true,        -- Redeployment Module
-    [263489] = true,        -- Naaru's Enfold
-    [264367] = true,        -- Mycomancer's Hearthspore
-
-    [110560] = false,       -- Garrison Hearthstone
     [118427] = false,       -- Autographed Hearthstone Card
+    [140192] = false,       -- Dalaran Hearthstone
+    [110560] = false,       -- Garrison Hearthstone
     [119210] = false,       -- Hearthstone Board
     [119211] = false,       -- Hearthstone Card: Lord Jaraxxus
-    [140192] = false,       -- Dalaran Hearthstone
     [211946] = false,       -- Hearthstone Game Table
+
+    [190237] = true,        -- Broker Translocation Matrix
+    [ 93672] = true,        -- Dark Portal (hidden unless known)
+    [210455] = true,        -- Draenic Hologem
+    [ 54452] = true,        -- Ethereal Portal
+    [264367] = true,        -- Mycomancer's Hearthspore
+    [263489] = true,        -- Naaru's Enfold (hidden unless known)
+    [206195] = true,        -- Path of the Naaru
+    [235016] = true,        -- Redeployment Module
+    [212337] = true,        -- Stone of the Hearth
+    [ 64488] = true,        -- The Innkeeper's Daughter
+    [142542] = true,        -- Tome of Town Portal
+    [183716] = true,        -- Venthyr Sinstone
 }
 
 function HearthstoneToyButton:IsHearthstone(item)
@@ -164,7 +163,7 @@ function HearthstoneToyButton:Initialize()
     self:SetAttribute('type', 'toy')
     self:SetAttribute('typerelease', 'toy')
     self:SetAttribute('pressAndHoldAction', true)
-    self:SetScript('PostClick', function (self) self:Advance() end)
+    self:SetScript('PostClick', function () self:Advance() end)
 
     -- In an ideal world you could query toys bypassing the filter.
     C_ToyBox.SetFilterString('')
