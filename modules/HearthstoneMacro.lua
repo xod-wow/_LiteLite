@@ -107,15 +107,14 @@ local HearthstoneItemOverride = {
 }
 
 function HearthstoneToyButton:IsHearthstone(item)
-    local name = item:GetItemName()
-    local id = item:GetItemID()
-    if HearthstoneItemOverride[id] ~= nil then
-        return HearthstoneItemOverride[id]
-    elseif name:find('Hearthstone') then
-        return true
-    else
-        return false
+    local itemID = item:GetItemID()
+    if HearthstoneItemOverride[itemID] ~= nil then
+        return HearthstoneItemOverride[itemID]
     end
+    if item:GetItemName():find('Hearthstone') then
+        return true
+    end
+    return false
 end
 
 function HearthstoneToyButton:IsUsable(id)
@@ -130,84 +129,57 @@ function HearthstoneToyButton:IsUsable(id)
     end
 end
 
-function HearthstoneToyButton:UpdateToyList(itemList)
-    self.toys = {}
-    self.n = nil
-
-    local cc = ContinuableContainer:Create()
-    cc:AddContinuables(itemList)
-    cc:ContinueOnLoad(
+function HearthstoneToyButton:CheckToy(itemID)
+    local item = Item:CreateFromItemID(itemID)
+    if item:IsItemEmpty() then
+        return
+    end
+    item:ContinueOnItemLoad(
         function ()
-            for _, item in ipairs(itemList) do
-                local id = item:GetItemID()
-                if self:IsHearthstone(item) then
-                    table.insert(self.toys, id)
+            if self:IsHearthstone(item) then
+                table.insert(self.toys, item:GetItemID())
+                self:Shuffle()
+                if self.n == nil then
+                    self:Advance()
                 end
             end
-            self:Shuffle()
-            self:Advance()
         end)
 end
 
--- There's a few complicated cases on being able to scan toys, and I'm not
--- entirely sure when C_ToyBox.GetToyFromIndex works. I also don't think
--- there's any way to query toys outside the filter which is annoying, since
--- the index arg is a filtered toys index.
-
-function HearthstoneToyButton:ScanToys()
-    if InCombatLockdown() then
-        return false
-    end
-
-    local itemList = {}
-
-    -- Sometimes on first login this is 2. though perhaps now I set the
-    -- default filters explicitly that isn't true any more.
-    C_ToyBox.SetAllSourceTypeFilters(true)
-    C_ToyBox.SetAllExpansionTypeFilters(true)
-    C_ToyBox.SetUncollectedShown(true)
-    C_ToyBox.SetUnusableShown(true)
-    C_ToyBox.SetFilterString('')
-    local numFilteredToys = C_ToyBox.GetNumFilteredToys()
-
-    -- addon.printf('HearthstoneToyButton:ScanToys: #%d', numFilteredToys)
-
-    -- I think C_ToyBox.GetToyFromIndex relies on a client cache, which
-    -- could just be the item cache. Calling C_ToyBox.GetToyFromIndex seems
-    -- to return -1 if the toy is not cached, and trigger a TOYS_UPDATED
-    -- event with the itemID when fetched. (It also returns -1 for indexes
-    -- that don't exist.) It's possible GetItemInfo definitely works if the
-    -- id is not -1 but I haven't tested it.
-
-    for i = 1, numFilteredToys do
-        local id = C_ToyBox.GetToyFromIndex(i)
-        local item = Item:CreateFromItemID(id)
-        if not item:IsItemEmpty() then
-            table.insert(itemList, item)
+function HearthstoneToyButton:OnEvent(event, ...)
+    if event == 'TOYS_UPDATED' then
+        -- Note that TOYS_UPDATED only means the server returned the toyIndex
+        -- to itemID mapping. Item details must be requested separately.
+        local itemID = ...
+        if itemID then
+            self:CheckToy(itemID)
         end
-    end
-
-    C_ToyBoxInfo.SetDefaultFilters()
-
-    -- addon.printf('initial item count: %d', #itemList)
-
-    -- Current toy count is 900+ so just bail out if it looks like things
-    -- aren't working and assume we will get a TOYS_UPDATED nil event later.
-
-    if #itemList > 900 then
-        self:UnregisterEvent('TOYS_UPDATED')
-        self:UpdateToyList(itemList)
     end
 end
 
-local function Initialize()
-    HearthstoneToyButton:SetAttribute('type', 'toy')
-    HearthstoneToyButton:SetAttribute('typerelease', 'toy')
-    HearthstoneToyButton:SetAttribute('pressAndHoldAction', true)
-    HearthstoneToyButton:RegisterEvent('TOYS_UPDATED')
-    HearthstoneToyButton:SetScript('PostClick', function (self) self:Advance() end)
-    HearthstoneToyButton:SetScript('OnEvent', HearthstoneToyButton.ScanToys)
-    HearthstoneToyButton:ScanToys()
+function HearthstoneToyButton:Initialize()
+    self.toys = {}
+    self.n = nil
+
+    self:SetAttribute('type', 'toy')
+    self:SetAttribute('typerelease', 'toy')
+    self:SetAttribute('pressAndHoldAction', true)
+    self:SetScript('PostClick', function (self) self:Advance() end)
+
+    -- In an ideal world you could query toys bypassing the filter.
+    C_ToyBox.SetFilterString('')
+    C_ToyBoxInfo.SetDefaultFilters()
+
+    -- Will trigger TOYS_UPDATED for any unknown index -> itemID mappings
+    for i = 1, C_ToyBox.GetNumFilteredToys() do
+        local itemID = C_ToyBox.GetToyFromIndex(i)
+        if itemID > 0 then
+            self:CheckToy(itemID)
+        end
+    end
+
+    self:RegisterEvent('TOYS_UPDATED')
+    self:SetScript('OnEvent', self.OnEvent)
 end
 
 local function SlashCommand()
@@ -225,11 +197,8 @@ local function SlashCommand()
     _LiteLiteTable:Show()
 end
 
--- Could work if there were any but the 900 toy count check would need fixing
-if WOW_PROJECT_ID == 1 then
-    local info = {
-        Initialize = Initialize,
-        SlashCommands = { ["hs"] = SlashCommand },
-    }
-    addon.RegisterModule('HearthstoneMacro', info)
-end
+local info = {
+    Initialize = function () HearthstoneToyButton:Initialize() end,
+    SlashCommands = { ["hs"] = SlashCommand },
+}
+addon.RegisterModule('HearthstoneMacro', info)
