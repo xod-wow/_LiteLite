@@ -51,7 +51,7 @@ local function OnEvent(_self, event, ...)
     if event == 'TRAIT_CONFIG_UPDATED' then
         local id = ...
         if id == C_ClassTalents.GetActiveConfigID() then
-            :UpdateEquipmentSet()
+            UpdateEquipmentSet()
         end
     elseif event == 'ACTIVE_TALENT_GROUP_CHANGED' then
         UpdateEquipmentSet()
