@@ -55,4 +55,4 @@ local moduleInfo = {
         ['gvals'] = SearchGlobalValues,
     }
 }
-addon.RegisterModule(moduleInfo)
+addon.RegisterModule('SearchGlobals', moduleInfo)

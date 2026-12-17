@@ -42,4 +42,5 @@ local moduleInfo = {
         ['ti'] = HookTooltip,
     }
 }
-addon.RegisterModule(moduleInfo)
+
+addon.RegisterModule('TooltipIDs', moduleInfo)

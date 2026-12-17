@@ -134,4 +134,4 @@ local moduleInfo = {
         ['ps'] = SlashCommand,
     }
 }
-addon.RegisterModule(moduleInfo)
+addon.RegisterModule('POIScan', moduleInfo)

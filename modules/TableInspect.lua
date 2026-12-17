@@ -24,4 +24,4 @@ local moduleInfo = {
         ['tinspect'] = TableInspectEval,
     }
 }
-addon.RegisterModule(moduleInfo)
+addon.RegisterModule('TableInspect', moduleInfo)

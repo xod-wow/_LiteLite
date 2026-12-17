@@ -39,4 +39,4 @@ local addonInfo = {
      }
 }
 
-addon.RegisterModule(addonInfo)
+addon.RegisterModule('SlotILevels', addonInfo)

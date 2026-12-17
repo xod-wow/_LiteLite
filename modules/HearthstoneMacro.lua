@@ -210,8 +210,26 @@ local function Initialize()
     HearthstoneToyButton:ScanToys()
 end
 
+local function SlashCommand()
+    _LiteLiteTable:Reset()
+    _LiteLiteTable:SetAutoWidth(true)
+    _LiteLiteTable:Setup("Hearthstone Toys", { "Name" })
+    _LiteLiteTable:SetEnableSort(true)
+    _LiteLiteTable:SetSortColumn(-4)
+    for _, itemID in ipairs(HearthstoneToyButton.toys) do
+        local item = Item:CreateFromItemID(itemID)
+        if not item:IsItemEmpty() then
+            item:ContinueOnItemLoad(function () _LiteLiteTable:AddRow({ item:GetItemLink() }) end)
+        end
+    end
+    _LiteLiteTable:Show()
+end
+
+-- Could work if there were any but the 900 toy count check would need fixing
 if WOW_PROJECT_ID == 1 then
-    -- Could work if there were any but the 900 toy count check would need
-    -- fixing
-    addon.RegisterModule({ Initialize = Initialize })
+    local info = {
+        Initialize = Initialize,
+        SlashCommands = { ["hs"] = SlashCommand },
+    }
+    addon.RegisterModule('HearthstoneMacro', info)
 end

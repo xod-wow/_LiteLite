@@ -142,5 +142,5 @@ local moduleInfo = {
     }
 }
 if WOW_PROJECT_ID == 1 then
-    addon.RegisterModule(moduleInfo)
+    addon.RegisterModule('Delves', moduleInfo)
 end

@@ -21,4 +21,4 @@ local moduleInfo = {
         ['gv'] = ShowGreatVault,
     }
 }
-addon.RegisterModule(moduleInfo)
+addon.RegisterModule('ShowGreatVault', moduleInfo)

@@ -133,52 +133,57 @@ local function CreateLine(self, layoutIndex, font, color)
     return line
 end
 
-local StatBlock = CreateFrame("Frame", nil, UIParent, "VerticalLayoutFrame")
-StatBlock:SetPoint("BOTTOMLEFT", ChatFrame1Background, "BOTTOMRIGHT", 4, 0)
-StatBlock.childLayoutDirection = "bottomToTop"
-for i, info in ipairs(stats) do
-    StatBlock[i] = CreateLine(StatBlock, i, NumberFontNormal, info.color)
-end
-
-local function Update()
+local function Update(self)
     for i, info in ipairs(stats) do
-        StatBlock[i]:UpdateFromInfo(info)
+        self[i]:UpdateFromInfo(info)
     end
-    StatBlock:Layout()
+    self:Layout()
 end
 
---[[
-StatBlock:SetScript('OnUpdate',
-    function (self, elapsed)
-        self.elapsed = (self.elapsed or 0) + elapsed
-        if self.elapsed > 0.25 then
-            Update(self)
-            self.elapsed = 0
-        end
-    end)
-]]
+local function Initialize()
 
--- It's not even vaguely clear that this is worth it compared to
--- OnUpdate. This crazy list of events taken from PaperDollFrame.
-StatBlock:SetScript('OnEvent', Update)
-StatBlock:RegisterEvent("PLAYER_ENTERING_WORLD")
-StatBlock:RegisterEvent("CHARACTER_POINTS_CHANGED")
-StatBlock:RegisterEvent("UNIT_STATS")
-StatBlock:RegisterEvent("UNIT_RANGEDDAMAGE")
-StatBlock:RegisterEvent("UNIT_ATTACK_POWER")
-StatBlock:RegisterEvent("UNIT_RANGED_ATTACK_POWER")
-StatBlock:RegisterEvent("UNIT_ATTACK")
-StatBlock:RegisterEvent("UNIT_SPELL_HASTE")
-StatBlock:RegisterEvent("UNIT_RESISTANCES")
-StatBlock:RegisterEvent("SKILL_LINES_CHANGED")
-StatBlock:RegisterEvent("COMBAT_RATING_UPDATE")
-StatBlock:RegisterEvent("MASTERY_UPDATE")
-StatBlock:RegisterEvent("SPEED_UPDATE")
-StatBlock:RegisterEvent("LIFESTEAL_UPDATE")
-StatBlock:RegisterEvent("AVOIDANCE_UPDATE")
-StatBlock:RegisterEvent("PLAYER_TALENT_UPDATE")
-StatBlock:RegisterEvent("PLAYER_DAMAGE_DONE_MODS")
-StatBlock:RegisterEvent("ACTIVE_TALENT_GROUP_CHANGED")
-StatBlock:RegisterUnitEvent("UNIT_DAMAGE", "player")
-StatBlock:RegisterUnitEvent("UNIT_ATTACK_SPEED", "player")
-StatBlock:RegisterEvent("PLAYER_TARGET_CHANGED")
+    local StatBlock = CreateFrame("Frame", nil, UIParent, "VerticalLayoutFrame")
+    StatBlock:SetPoint("BOTTOMLEFT", ChatFrame1Background, "BOTTOMRIGHT", 4, 0)
+    StatBlock.childLayoutDirection = "bottomToTop"
+    for i, info in ipairs(stats) do
+        StatBlock[i] = CreateLine(StatBlock, i, NumberFontNormal, info.color)
+    end
+
+    --[[
+    StatBlock:SetScript('OnUpdate',
+        function (self, elapsed)
+            self.elapsed = (self.elapsed or 0) + elapsed
+            if self.elapsed > 0.25 then
+                Update(self)
+                self.elapsed = 0
+            end
+        end)
+    ]]
+
+    -- It's not even vaguely clear that this is worth it compared to
+    -- OnUpdate. This crazy list of events taken from PaperDollFrame.
+    StatBlock:SetScript('OnEvent', Update)
+    StatBlock:RegisterEvent("PLAYER_ENTERING_WORLD")
+    StatBlock:RegisterEvent("CHARACTER_POINTS_CHANGED")
+    StatBlock:RegisterEvent("UNIT_STATS")
+    StatBlock:RegisterEvent("UNIT_RANGEDDAMAGE")
+    StatBlock:RegisterEvent("UNIT_ATTACK_POWER")
+    StatBlock:RegisterEvent("UNIT_RANGED_ATTACK_POWER")
+    StatBlock:RegisterEvent("UNIT_ATTACK")
+    StatBlock:RegisterEvent("UNIT_SPELL_HASTE")
+    StatBlock:RegisterEvent("UNIT_RESISTANCES")
+    StatBlock:RegisterEvent("SKILL_LINES_CHANGED")
+    StatBlock:RegisterEvent("COMBAT_RATING_UPDATE")
+    StatBlock:RegisterEvent("MASTERY_UPDATE")
+    StatBlock:RegisterEvent("SPEED_UPDATE")
+    StatBlock:RegisterEvent("LIFESTEAL_UPDATE")
+    StatBlock:RegisterEvent("AVOIDANCE_UPDATE")
+    StatBlock:RegisterEvent("PLAYER_TALENT_UPDATE")
+    StatBlock:RegisterEvent("PLAYER_DAMAGE_DONE_MODS")
+    StatBlock:RegisterEvent("ACTIVE_TALENT_GROUP_CHANGED")
+    StatBlock:RegisterUnitEvent("UNIT_DAMAGE", "player")
+    StatBlock:RegisterUnitEvent("UNIT_ATTACK_SPEED", "player")
+    StatBlock:RegisterEvent("PLAYER_TARGET_CHANGED")
+end
+
+addon.RegisterModule('StatBlock', { Initialize=Initialize })

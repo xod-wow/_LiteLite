@@ -368,5 +368,4 @@ local moduleInfo = {
         ['fm'] = SlashCommand,
     }
 }
-addon.RegisterModule(moduleInfo)
-addon.Scanner = Scanner
+addon.RegisterModule('ObjectScan', moduleInfo)

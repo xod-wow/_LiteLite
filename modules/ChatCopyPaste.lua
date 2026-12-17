@@ -64,4 +64,4 @@ local moduleInfo = {
         ['decode'] = Decode,
     }
 }
-addon.RegisterModule(moduleInfo)
+addon.RegisterModule('ChatCopyPaste', moduleInfo)

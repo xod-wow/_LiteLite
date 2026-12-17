@@ -58,4 +58,4 @@ local function Initialize()
         end)
 end
 
-addon.RegisterModule({ Initialize = Initialize })
+addon.RegisterModule('HideActionButtonEffects', { Initialize = Initialize })

@@ -156,4 +156,4 @@ local moduleInfo = {
         ['rerolls'] = function () Scanner:ListRerolls() end
     }
 }
-addon.RegisterModule(moduleInfo)
+addon.RegisterModule('NebulousVoidcache', moduleInfo)

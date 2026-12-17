@@ -122,4 +122,4 @@ local moduleInfo = {
         ['aim'] = SlashCommand,
     },
 }
-addon.RegisterModule(moduleInfo)
+addon.RegisterModule('AutoInviteMyself', moduleInfo)

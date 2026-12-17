@@ -32,4 +32,4 @@ local function Initialize()
         ]])
 end
 
-addon.RegisterModule({ Initialize = Initialize })
+addon.RegisterModule('RotatingMarker', { Initialize = Initialize })

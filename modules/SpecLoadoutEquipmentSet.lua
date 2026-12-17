@@ -3,12 +3,14 @@
 
 local _, addon = ...
 
+local equipmentSetLoadoutDirty = nil
+
 local function UpdateEquipmentSetForLoadout()
     if InCombatLockdown() then return end
 
-    if not _LiteLite.equipmentSetLoadoutDirty then return end
+    if not equipmentSetLoadoutDirty then return end
 
-    _LiteLite.equipmentSetLoadoutDirty = nil
+    equipmentSetLoadoutDirty = nil
 
     local specID, specName = PlayerUtil.GetCurrentSpecID()
     if not specID then return end
@@ -40,22 +42,30 @@ local function UpdateEquipmentSetForLoadout()
     end
 end
 
-function _LiteLite:UpdateEquipmentSet()
-    self.equipmentSetLoadoutDirty = true
+local function UpdateEquipmentSet()
+    equipmentSetLoadoutDirty = true
     C_Timer.After(0, UpdateEquipmentSetForLoadout)
 end
 
-function _LiteLite:TRAIT_CONFIG_UPDATED(id)
-    if id == C_ClassTalents.GetActiveConfigID() then
-        self:UpdateEquipmentSet()
+local function OnEvent(_self, event, ...)
+    if event == 'TRAIT_CONFIG_UPDATED' then
+        local id = ...
+        if id == C_ClassTalents.GetActiveConfigID() then
+            :UpdateEquipmentSet()
+        end
+    elseif event == 'ACTIVE_TALENT_GROUP_CHANGED' then
+        UpdateEquipmentSet()
+    elseif event == 'PLAYER_REGEN_ENABLED' then
+        UpdateEquipmentSetForLoadout()
     end
 end
 
-function _LiteLite:ACTIVE_TALENT_GROUP_CHANGED()
-    self:UpdateEquipmentSet()
+local function Initialize()
+    local eventFrame = CreateFrame('Frame')
+    eventFrame:RegisterEvent('TRAIT_CONFIG_UPDATED')
+    eventFrame:RegisterEvent('ACTIVE_TALENT_GROUP_CHANGED')
+    eventFrame:RegisterEvent('PLAYER_REGEN_ENABLED')
+    eventFrame:SetScript('OnEvent', OnEvent)
 end
 
-function _LiteLite:PLAYER_REGEN_ENABLED()
-    UpdateEquipmentSetForLoadout()
-end
-
+addon.RegisterModule('SpecLoadoutEquipmentSet', { Initialize=Initialize })

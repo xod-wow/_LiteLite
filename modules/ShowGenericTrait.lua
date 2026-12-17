@@ -32,4 +32,4 @@ local moduleInfo = {
         ['gt'] = Handle,
     }
 }
-addon.RegisterModule(moduleInfo)
+addon.RegisterModule('ShowGenericTrait', moduleInfo)

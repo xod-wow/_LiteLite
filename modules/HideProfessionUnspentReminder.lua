@@ -13,4 +13,4 @@ local function Initialize()
         end)
 end
 
-addon.RegisterModule({ Initialize = Initialize })
+addon.RegisterModule('HideProfessionUnspentReminder', { Initialize = Initialize })

@@ -106,4 +106,4 @@ local function Initialize()
     eventFrame:SetScript("OnEvent", OnEvent)
 end
 
-addon.RegisterModule({ Initialize = Initialize })
+addon.RegisterModule('Fishing', { Initialize = Initialize })

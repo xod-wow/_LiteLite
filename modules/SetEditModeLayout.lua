@@ -24,7 +24,7 @@ local function SetEditModeLayout(layout)
 
     for i, layoutInfo in ipairs(layoutData.layouts) do
         if layoutInfo.layoutName == layout then
-            C_EditMode.SetActiveLayout(i+2)
+            C_EditMode.SetActiveLayout(i+3)
             return
         end
     end
@@ -35,4 +35,4 @@ local addonInfo = {
         ['layout'] = SetEditModeLayout
     }
 }
-addon.RegisterModule(addonInfo)
+addon.RegisterModule('SetEditModeLayout', addonInfo)

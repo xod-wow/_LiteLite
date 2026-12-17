@@ -139,5 +139,5 @@ local moduleInfo = {
         ['focus-interrupt'] = function () Updater:FullUpdate() end,
     }
 }
-addon.RegisterModule(moduleInfo)
+addon.RegisterModule('FocusInterrupt', moduleInfo)
 

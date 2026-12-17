@@ -51,5 +51,5 @@ local addonInfo = {
 }
 
 if WOW_PROJECT_ID == 1 then
-    addon.RegisterModule(addonInfo)
+    addon.RegisterModule('MidnightSkinningLure', addonInfo)
 end

@@ -49,4 +49,4 @@ local addonInfo = {
         ['qr'] = Report,
     }
 }
-addon.RegisterModule(addonInfo)
+addon.RegisterModule('QuestsCompletedReport', addonInfo)

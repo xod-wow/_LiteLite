@@ -17,4 +17,4 @@ local addonInfo = {
     }
 }
 
-addon.RegisterModule(addonInfo)
+addon.RegisterModule('NameplateSettings', addonInfo)

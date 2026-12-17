@@ -47,4 +47,4 @@ local function Initialize()
     EventFrame:UpdateBindings()
 end
 
-addon.RegisterModule({ Initialize = Initialize })
+addon.RegisterModule('ZoneAbilityKeybind', { Initialize = Initialize })

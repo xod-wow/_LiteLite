@@ -86,4 +86,4 @@ local function DynamicCDMBuffBars()
         function (_, itemFrame) HookItemFrame(itemFrame) end)
 end
 
-addon.RegisterModule({ Initialize = DynamicCDMBuffBars })
+addon.RegisterModule('DynamicCDMBars', { Initialize = DynamicCDMBuffBars })

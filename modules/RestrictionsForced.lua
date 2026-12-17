@@ -28,4 +28,4 @@ local moduleInfo = {
         ['restrict'] = Restrict,
     }
 }
-addon.RegisterModule(moduleInfo)
+addon.RegisterModule('RestrictionsForced', moduleInfo)

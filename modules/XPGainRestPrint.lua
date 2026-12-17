@@ -97,4 +97,4 @@ local moduleInfo = {
     }
 }
 
-addon.RegisterModule(moduleInfo)
+addon.RegisterModule('XPGainRestPrint', moduleInfo)

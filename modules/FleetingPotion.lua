@@ -60,8 +60,6 @@ local function CheckAndSwapAction(actionID, replacements)
     end
 end
 
-local dirty = false
-
 local function CanUpdateNow()
     if InCombatLockdown() then
         return false
@@ -72,23 +70,18 @@ local function CanUpdateNow()
     end
 end
 
-
-local function OnUpdate(self)
-    if dirty then
-        if CanUpdateNow() then
-            local replacements = FindReplacements()
-            for actionID = 1, 180 do
-                CheckAndSwapAction(actionID, replacements)
-            end
+local function Update(self)
+    if CanUpdateNow() then
+        local replacements = FindReplacements()
+        for actionID = 1, 180 do
+            CheckAndSwapAction(actionID, replacements)
         end
-        dirty = false
-        self:SetScript('OnUpdate', nil)
     end
 end
 
-local function MarkDirty(self)
-    dirty = true
-    self:SetScript('OnUpdate', OnUpdate)
+local function QueueUpdate(self)
+    self:SetScript('OnUpdate', Update)
+    self:SetOnUpdateMode(Enum.OnUpdateMode.RunOnce)
 end
 
 local events = {
@@ -100,15 +93,18 @@ local events = {
     "PLAYER_SPECIALIZATION_CHANGED",
 }
 
-local PotionScanner = CreateFrame("Frame")
-FrameUtil.RegisterFrameForEvents(PotionScanner, events)
+local function Initialize()
+    local PotionScanner = CreateFrame("Frame")
+    FrameUtil.RegisterFrameForEvents(PotionScanner, events)
+    PotionScanner:SetScript('OnEvent', QueueUpdate)
+end
 
-PotionScanner:SetScript('OnEvent', MarkDirty)
 
 local addonInfo = {
+    Initialize = Initialize,
     SlashCommands = {
-        ['fleeting-potions'] = MarkDirty,
-        ['fp'] = MarkDirty,
+        ['fleeting-potions'] = QueueUpdate,
+        ['fp'] = QueueUpdate,
     }
 }
-addon.RegisterModule(addonInfo)
+addon.RegisterModule('FleetingPotion', addonInfo)

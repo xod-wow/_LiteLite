@@ -30,4 +30,4 @@ local addonInfo = {
         ['ko'] = KickOfflineMembers,
     }
 }
-addon.RegisterModule(addonInfo)
+addon.RegisterModule('KickOfflineMembers', addonInfo)

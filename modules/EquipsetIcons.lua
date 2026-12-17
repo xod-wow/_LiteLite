@@ -65,4 +65,4 @@ local moduleInfo = {
     },
 }
 
-addon.RegisterModule(moduleInfo)
+addon.RegisterModule('EquipsetIcons', moduleInfo)

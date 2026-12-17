@@ -38,7 +38,11 @@ local function EndQuote()
     end
 end
 
-if UnitName('player') == "Tansolo" then
-    EventRegistry:RegisterFrameEventAndCallback("ENCOUNTER_START", StartQuote)
-    EventRegistry:RegisterFrameEventAndCallback("ENCOUNTER_END", EndQuote)
+local function Initialize()
+    if UnitName('player') == "Tansolo" then
+        EventRegistry:RegisterFrameEventAndCallback("ENCOUNTER_START", StartQuote)
+        EventRegistry:RegisterFrameEventAndCallback("ENCOUNTER_END", EndQuote)
+    end
 end
+
+addon.RegisterModule('TanSoloQuotes', { Initialize=Initialize })

@@ -28,9 +28,11 @@ local function Initialize()
     _LiteLiteDB = _LiteLiteDB or {}
     addon.db = _LiteLiteDB
 
-    for _, info in ipairs(modules) do
+    for name, info in pairs(modules) do
         if info.Initialize then
+            local start = debugprofilestop()
             info.Initialize()
+            addon.printf('Initialize %s = %.3f', name, debugprofilestop() - start)
         end
     end
 
@@ -80,8 +82,8 @@ EventRegistry:RegisterFrameEventAndCallback('SPELL_CONFIRMATION_PROMPT',
 
 local printTag = ORANGE_FONT_COLOR:WrapTextInColorCode("LiteLite: ")
 
-function addon.RegisterModule(info)
-    table.insert(modules, info)
+function addon.RegisterModule(name, info)
+    modules[name] = info
     if info.SlashCommands then
         for keyword, func in pairs(info.SlashCommands) do
             ModuleCmdList[keyword] = func

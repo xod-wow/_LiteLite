@@ -187,4 +187,4 @@ local moduleInfo = {
     }
 }
 
-addon.RegisterModule(moduleInfo)
+addon.RegisterModule('DungeonCarryDetect', moduleInfo)

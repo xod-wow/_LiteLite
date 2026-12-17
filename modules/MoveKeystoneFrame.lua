@@ -20,5 +20,5 @@ local function Initialize()
 end
 
 if WOW_PROJECT_ID == 1 then
-    addon.RegisterModule({ Initialize = Initialize })
+    addon.RegisterModule('MoveKeystoneFrame', { Initialize = Initialize })
 end

@@ -111,4 +111,4 @@ local addonInfo = {
         ['wq'] = SlashCommand,
     }
 }
-addon.RegisterModule(addonInfo)
+addon.RegisterModule('WorldQuestList', addonInfo)

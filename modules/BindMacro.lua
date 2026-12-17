@@ -38,4 +38,4 @@ local moduleInfo = {
         ['bm'] = SlashCommand,
     }
 }
-addon.RegisterModule(moduleInfo)
+addon.RegisterModule('BindMacro', moduleInfo)

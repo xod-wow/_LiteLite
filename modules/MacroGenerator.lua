@@ -76,4 +76,4 @@ moduleInfo.SlashCommands['tm'] = moduleInfo.SlashCommands['trinket-macro']
 moduleInfo.SlashCommands['cm'] = moduleInfo.SlashCommands['cursor-macro']
 moduleInfo.SlashCommands['pm'] = moduleInfo.SlashCommands['player-macro']
 
-addon.RegisterModule(moduleInfo)
+addon.RegisterModule('MacroGenerator', moduleInfo)

@@ -180,11 +180,26 @@ function _LiteTableMixin:SetSortColumn(n)
     self:MarkDirty()
 end
 
+local function GetSortValue(text)
+    if text == nil then
+        return ""
+    end
+    local n = tonumber(text)
+    if n then
+        return n
+    end
+    local _, _, linkText = LinkUtil.ExtractLink(text)
+    if linkText then
+        return linkText
+    end
+    return text
+end
+
 function _LiteTableMixin:GetSortComparator()
     local function colComp(a, b, n)
         local i = math.abs(n)
-        local aVal = tonumber(a[i]) or GetCellDisplayText(a[i])
-        local bVal = tonumber(b[i]) or GetCellDisplayText(b[i])
+        local aVal = GetSortValue(a[i])
+        local bVal = GetSortValue(b[i])
         if aVal == bVal then
             return nil
         elseif n >= 0 then

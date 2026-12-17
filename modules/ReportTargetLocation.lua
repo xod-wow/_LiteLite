@@ -26,4 +26,4 @@ local moduleInfo = {
         ['am'] = ReportTargetLocation,
     }
 }
-addon.RegisterModule(moduleInfo)
+addon.RegisterModule('ReportTargetLocation', moduleInfo)

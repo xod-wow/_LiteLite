@@ -228,4 +228,4 @@ local moduleInfo = {
         ['sc'] = ImportExportSpecConfig,
     }
 }
-addon.RegisterModule(moduleInfo)
+addon.RegisterModule('SpecImportExport', moduleInfo)

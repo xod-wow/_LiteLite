@@ -10,4 +10,4 @@ local function Initialize()
     RaidInfoFrame.ScrollBox:SetSize(x, y + 150)
 end
 
-addon.RegisterModule({ Initialize = Initialize })
+addon.RegisterModule('LongerRaidInfoFrame', { Initialize = Initialize })

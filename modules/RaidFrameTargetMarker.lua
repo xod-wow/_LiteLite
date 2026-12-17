@@ -51,4 +51,4 @@ local function Initialize()
     EventRegistry:RegisterFrameEventAndCallback('RAID_TARGET_UPDATE', ScheduleUpdate)
 end
 
-addon.RegisterModule({ Initialize = Initialize })
+addon.RegisterModule('RaidFrameTargetMarker', { Initialize = Initialize })

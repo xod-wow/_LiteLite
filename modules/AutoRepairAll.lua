@@ -6,4 +6,4 @@ local function Initialize()
     MerchantRepairAllButton:HookScript('OnShow', function () RepairAllItems() end)
 end
 
-addon.RegisterModule({ Initialize = Initialize })
+addon.RegisterModule('AutoRepairAll', { Initialize = Initialize })

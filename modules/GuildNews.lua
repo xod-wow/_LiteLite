@@ -81,4 +81,4 @@ local moduleInfo = {
         ['gn'] = ShowGuildNews,
     }
 }
-addon.RegisterModule(moduleInfo)
+addon.RegisterModule('GuildNews', moduleInfo)

@@ -28,4 +28,4 @@ local moduleInfo = {
         ['cp'] = CageTriplicatePets,
     }
 }
-addon.RegisterModule(moduleInfo)
+addon.RegisterModule('CageTriplicatePets', moduleInfo)

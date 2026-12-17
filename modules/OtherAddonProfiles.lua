@@ -41,4 +41,4 @@ local function Initialize()
     SetAceProfile('SimulationCraftDB', 'Default')
 end
 
-addon.RegisterModule({ Initialize = Initialize })
+addon.RegisterModule('OtherAddonProfiles', { Initialize = Initialize })
